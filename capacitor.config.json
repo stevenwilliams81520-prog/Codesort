@@ -1,0 +1,9 @@
+{
+  "appId": "com.stevenwilliams.codespot",
+  "appName": "Codespot",
+  "webDir": "www",
+  "android": { "useLegacyBridge": true },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#2563eb" }
+  }
+}

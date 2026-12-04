@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Codespot</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Codespot</h1>
+    <button id="alertsPill" class="pill off" type="button">Alerts off</button>
+  </header>
+
+  <main>
+    <!-- NEARBY -->
+    <section id="tab-nearby" class="tab active">
+      <div class="row">
+        <input id="search" type="search" placeholder="Search places" autocomplete="off" />
+        <button id="refreshPos" class="icon-btn" type="button" aria-label="Update my location">⟳</button>
+      </div>
+      <p id="posStatus" class="muted small"></p>
+      <ul id="placeList" class="cards"></ul>
+      <div id="emptyNearby" class="empty hidden">
+        <p><strong>No codes saved yet.</strong></p>
+        <p class="muted">Stand at a door or gate and use <em>Add</em> to save its code, or import codes a colleague sent you from <em>Share</em>.</p>
+      </div>
+    </section>
+
+    <!-- ADD -->
+    <section id="tab-add" class="tab">
+      <h2>Add a code here</h2>
+      <p class="muted small">Stand at the door, gate or keypad. The code is saved to your current position.</p>
+      <div id="addPos" class="poscard">Getting your location…</div>
+      <label>Place name or address
+        <input id="addName" type="text" placeholder="e.g. 12 High St, rear gate" autocomplete="off" />
+      </label>
+      <label>Code
+        <input id="addCode" type="text" placeholder="e.g. 1234#" autocomplete="off" autocapitalize="characters" />
+      </label>
+      <label>Note <span class="muted">(optional)</span>
+        <input id="addNote" type="text" placeholder="e.g. keypad on the left, press C first" autocomplete="off" />
+      </label>
+      <label>Alert me within
+        <select id="addRadius">
+          <option value="30">30 m</option>
+          <option value="60">60 m</option>
+          <option value="100">100 m</option>
+          <option value="200">200 m</option>
+        </select>
+      </label>
+      <div id="addNearbyWarn" class="warn hidden"></div>
+      <button id="addSave" class="primary" type="button">Save code</button>
+    </section>
+
+    <!-- SHARE -->
+    <section id="tab-share" class="tab">
+      <h2>Share codes</h2>
+      <p class="muted small">Your codes are only kept on this phone. To share them, send a file to colleagues (WhatsApp, email, AirDrop…). When they import it, codes and votes are merged. Nothing is overwritten.</p>
+      <div class="card">
+        <h3>Send</h3>
+        <p id="shareCount" class="muted small"></p>
+        <button id="shareFile" class="primary" type="button">Send all codes as a file</button>
+        <button id="shareCopy" type="button">Copy all codes as text</button>
+      </div>
+      <div class="card">
+        <h3>Receive</h3>
+        <label class="filebtn">Import a file
+          <input id="importFile" type="file" accept=".json,application/json,text/plain" />
+        </label>
+        <details>
+          <summary>Paste text instead</summary>
+          <textarea id="importText" rows="5" placeholder="Paste the copied codes here"></textarea>
+          <button id="importPaste" type="button">Import pasted text</button>
+        </details>
+      </div>
+      <p class="muted small">Tip: share again after voting so everyone's votes count.</p>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab">
+      <h2>Settings</h2>
+      <label>Your name <span class="muted">(shown on codes you add)</span>
+        <input id="setName" type="text" autocomplete="off" />
+      </label>
+      <label>Votes needed to approve a new code
+        <input id="setThreshold" type="number" min="1" max="20" inputmode="numeric" />
+      </label>
+      <label>Default alert distance
+        <select id="setRadius">
+          <option value="30">30 m</option>
+          <option value="60">60 m</option>
+          <option value="100">100 m</option>
+          <option value="200">200 m</option>
+        </select>
+      </label>
+      <label class="toggle">
+        <input id="setShowCode" type="checkbox" />
+        <span>Show the code in the notification<br /><span class="muted small">Off: the notification only names the place, so codes don't appear on a locked screen.</span></span>
+      </label>
+      <div class="card">
+        <h3>Background alerts</h3>
+        <p class="muted small">Leave the app running in the background and you'll get an alert when you arrive at a saved place. On iPhone choose <strong>Always</strong> when asked for location access. Turn alerts off at the end of a shift to save battery.</p>
+        <button id="setAlerts" class="primary" type="button">Turn alerts on</button>
+      </div>
+      <button id="wipe" class="danger" type="button">Delete all codes on this phone</button>
+      <p class="muted small center" id="version">Codespot 0.1.0</p>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-tab="nearby" class="active" type="button"><span>📍</span>Nearby</button>
+    <button data-tab="add" type="button"><span>＋</span>Add</button>
+    <button data-tab="share" type="button"><span>⇄</span>Share</button>
+    <button data-tab="settings" type="button"><span>⚙︎</span>Settings</button>
+  </nav>
+
+  <!-- place detail / arrival sheet -->
+  <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-body">
+      <button class="sheet-close" data-close type="button" aria-label="Close">✕</button>
+      <div id="sheetContent"></div>
+    </div>
+  </div>
+
+  <!-- first run -->
+  <div id="welcome" class="sheet hidden" role="dialog" aria-modal="true">
+    <div class="sheet-backdrop"></div>
+    <div class="sheet-body">
+      <h2>Welcome to Codespot</h2>
+      <p class="muted">Save door, gate and keypad codes to the place they belong to. When you arrive, the code pops up. Share codes with your team, and vote on whether they still work.</p>
+      <label>Your name
+        <input id="welcomeName" type="text" placeholder="So colleagues know who added a code" autocomplete="off" />
+      </label>
+      <button id="welcomeGo" class="primary" type="button">Get started</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
