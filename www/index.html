@@ -33,6 +33,9 @@
       <h2>Add a code here</h2>
       <p class="muted small">Stand at the door, gate or keypad. The code is saved to your current position.</p>
       <div id="addPos" class="poscard">Getting your location…</div>
+      <label>Save to
+        <select id="addTarget"></select>
+      </label>
       <label>Place name or address
         <input id="addName" type="text" placeholder="e.g. 12 High St, rear gate" autocomplete="off" />
       </label>
@@ -54,18 +57,28 @@
       <button id="addSave" class="primary" type="button">Save code</button>
     </section>
 
-    <!-- SHARE -->
-    <section id="tab-share" class="tab">
-      <h2>Share codes</h2>
-      <p class="muted small">Your codes are only kept on this phone. To share them, send a file to colleagues (WhatsApp, email, AirDrop…). When they import it, codes and votes are merged. Nothing is overwritten.</p>
-      <div class="card">
-        <h3>Send</h3>
-        <p id="shareCount" class="muted small"></p>
-        <button id="shareFile" class="primary" type="button">Send all codes as a file</button>
-        <button id="shareCopy" type="button">Copy all codes as text</button>
+    <!-- GROUPS -->
+    <section id="tab-groups" class="tab">
+      <h2>Groups</h2>
+      <p class="muted small">Everyone in a group sees the group's codes and votes, and new codes appear on everyone's phone automatically. Codes are encrypted on the phone, so only group members can read them.</p>
+      <div id="groupsOff" class="warn hidden">Groups aren't switched on in this version of the app yet.</div>
+      <ul id="groupList" class="cards"></ul>
+      <div id="groupActions">
+        <button id="createGroup" class="primary" type="button">Create a group</button>
+        <div class="card">
+          <h3>Join a group</h3>
+          <p class="muted small">Paste the invite code a group admin sent you.</p>
+          <textarea id="inviteText" rows="2" placeholder="CS1.…"></textarea>
+          <button id="joinGroup" type="button">Join group</button>
+        </div>
       </div>
+
+      <h2 style="margin-top:28px">Personal codes</h2>
+      <p class="muted small">Codes saved as "Just me" stay on this phone. You can still send them to someone as a file. When they import it, codes and votes are merged and nothing is overwritten.</p>
       <div class="card">
-        <h3>Receive</h3>
+        <p id="shareCount" class="muted small"></p>
+        <button id="shareFile" type="button">Send my codes as a file</button>
+        <button id="shareCopy" type="button">Copy my codes as text</button>
         <label class="filebtn">Import a file
           <input id="importFile" type="file" accept=".json,application/json,text/plain" />
         </label>
@@ -75,7 +88,6 @@
           <button id="importPaste" type="button">Import pasted text</button>
         </details>
       </div>
-      <p class="muted small">Tip: share again after voting so everyone's votes count.</p>
     </section>
 
     <!-- SETTINGS -->
@@ -84,7 +96,7 @@
       <label>Your name <span class="muted">(shown on codes you add)</span>
         <input id="setName" type="text" autocomplete="off" />
       </label>
-      <label>Votes needed to approve a new code
+      <label>Votes needed to approve a new code <span class="muted">(personal codes; each group sets its own)</span>
         <input id="setThreshold" type="number" min="1" max="20" inputmode="numeric" />
       </label>
       <label>Default alert distance
@@ -112,7 +124,7 @@
   <nav class="tabbar">
     <button data-tab="nearby" class="active" type="button"><span>📍</span>Nearby</button>
     <button data-tab="add" type="button"><span>＋</span>Add</button>
-    <button data-tab="share" type="button"><span>⇄</span>Share</button>
+    <button data-tab="groups" type="button"><span>👥</span>Groups<i id="reviewDot" class="dot hidden"></i></button>
     <button data-tab="settings" type="button"><span>⚙︎</span>Settings</button>
   </nav>
 
@@ -130,7 +142,7 @@
     <div class="sheet-backdrop"></div>
     <div class="sheet-body">
       <h2>Welcome to Code Sort</h2>
-      <p class="muted">Save door, gate and keypad codes to the place they belong to. When you arrive, the code pops up. Share codes with your team, and vote on whether they still work.</p>
+      <p class="muted">Save door, gate and keypad codes to the place they belong to. When you arrive, the code pops up. Share them with your team in a group, and vote on whether they still work.</p>
       <label>Your name
         <input id="welcomeName" type="text" placeholder="So colleagues know who added a code" autocomplete="off" />
       </label>

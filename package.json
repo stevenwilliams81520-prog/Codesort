@@ -4,8 +4,9 @@
   "private": true,
   "description": "Location-based shared access codes, stored on the device",
   "scripts": {
-    "test": "node tests/logic.test.mjs",
-    "sync": "npx cap sync"
+    "test": "node tests/logic.test.mjs && node tests/crypto.test.mjs",
+    "sync": "npx cap sync",
+    "build:firebase": "esbuild build/firebase-entry.js --bundle --format=esm --minify --target=es2020 --outfile=www/js/vendor/firebase.js"
   },
   "dependencies": {
     "@capacitor-community/background-geolocation": "^1.2.26",
@@ -16,10 +17,12 @@
     "@capacitor/ios": "^7.0.0",
     "@capacitor/local-notifications": "^7.0.0",
     "@capacitor/preferences": "^7.0.0",
-    "@capacitor/share": "^7.0.0"
+    "@capacitor/share": "^7.0.0",
+    "firebase": "^11.10.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^7.0.0",
+    "esbuild": "^0.28.2"
   },
   "type": "module"
 }

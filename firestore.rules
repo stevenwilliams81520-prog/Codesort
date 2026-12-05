@@ -1,0 +1,103 @@
+rules_version = '2';
+
+// Code Sort security rules.
+// All names, addresses, locations and codes are end-to-end encrypted on the
+// phone. These rules control WHO can read and write each group's data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function groupPath(g) { return /databases/$(database)/documents/groups/$(g); }
+    function memberPath(g, u) { return /databases/$(database)/documents/groups/$(g)/members/$(u); }
+
+    function isMember(g) {
+      return signedIn() && exists(groupPath(g)) && exists(memberPath(g, request.auth.uid));
+    }
+    function myRole(g) { return get(memberPath(g, request.auth.uid)).data.role; }
+    function isAdmin(g) { return isMember(g) && myRole(g) in ['owner', 'admin']; }
+    function isOwner(g) { return isMember(g) && myRole(g) == 'owner'; }
+    function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    match /groups/{g} {
+      allow read: if isMember(g);
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.joinHash is string
+        && request.resource.data.threshold is int;
+      allow update: if isAdmin(g) && onlyChanged(['nameEnc', 'threshold'])
+        && request.resource.data.threshold is int
+        && request.resource.data.threshold >= 1 && request.resource.data.threshold <= 50;
+      allow delete: if isOwner(g);
+
+      match /members/{u} {
+        allow read: if isMember(g);
+
+        // The owner adds themselves when creating the group (same batch).
+        // Anyone else joins as a plain member by proving they hold the invite code.
+        allow create: if signedIn() && u == request.auth.uid
+          && request.resource.data.proof is string
+          && (
+            (request.resource.data.role == 'owner'
+              && getAfter(groupPath(g)).data.ownerUid == request.auth.uid)
+            ||
+            (request.resource.data.role == 'member'
+              && exists(groupPath(g))
+              && hashing.sha256(request.resource.data.proof).toHexString().lower()
+                 == get(groupPath(g)).data.joinHash)
+          );
+
+        allow update: if
+          // the owner can make people admins or plain members
+          (isOwner(g) && u != request.auth.uid
+            && request.resource.data.role in ['admin', 'member']
+            && onlyChanged(['role']))
+          ||
+          // anyone can change their own display name
+          (u == request.auth.uid && onlyChanged(['nameEnc']));
+
+        allow delete: if
+          // leave the group
+          u == request.auth.uid
+          // the owner can remove anyone; admins can remove plain members
+          || (isOwner(g) && u != request.auth.uid)
+          || (isAdmin(g) && resource.data.role == 'member');
+      }
+
+      match /places/{p} {
+        allow read: if isMember(g);
+        allow create: if isMember(g) && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.enc is string;
+        allow update: if isMember(g) && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.enc is string;
+        allow delete: if isAdmin(g) || (isMember(g) && resource.data.createdBy == request.auth.uid);
+      }
+
+      match /codes/{c} {
+        allow read: if isMember(g);
+        allow create: if isMember(g) && request.resource.data.by == request.auth.uid
+          && request.resource.data.enc is string && request.resource.data.placeId is string;
+        allow update: if false;
+        allow delete: if isAdmin(g) || (isMember(g) && resource.data.by == request.auth.uid);
+      }
+
+      // One vote per person per code: the document id is <codeId>_<uid>.
+      match /votes/{v} {
+        allow read: if isMember(g);
+        allow create, update: if isMember(g)
+          && request.resource.data.uid == request.auth.uid
+          && v == request.resource.data.codeId + '_' + request.auth.uid
+          && request.resource.data.v in [1, -1];
+        allow delete: if isMember(g) && resource.data.uid == request.auth.uid;
+      }
+
+      // Admin review decisions (approve / reject), one per code.
+      match /decisions/{c} {
+        allow read: if isMember(g);
+        allow create, update: if isAdmin(g)
+          && request.resource.data.action in ['approve', 'reject']
+          && request.resource.data.by == request.auth.uid;
+        allow delete: if isAdmin(g);
+      }
+    }
+  }
+}

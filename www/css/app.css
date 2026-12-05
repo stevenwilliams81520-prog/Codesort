@@ -176,3 +176,23 @@ summary { color: var(--accent); font-weight: 600; cursor: pointer; }
   background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 999px;
   font-size: 14px; font-weight: 600; z-index: 40; max-width: 90vw; text-align: center;
 }
+
+.tabbar button { position: relative; }
+.dot { position: absolute; top: 6px; left: 55%; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; }
+.badge.group { background: var(--line); color: var(--text); font-weight: 600; }
+.badge.admin { background: var(--accent); color: var(--accent-text); }
+.count { min-width: 26px; text-align: center; font-weight: 700; border-radius: 999px; padding: 3px 8px; background: #ef4444; color: #fff; font-size: 13px; }
+.invite { font: 600 13px/1.4 ui-monospace, Menlo, monospace; word-break: break-all; background: var(--card); border: 1px dashed var(--line); border-radius: 10px; padding: 10px; -webkit-user-select: all; user-select: all; }
+.member { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+.member .n { flex: 1; font-weight: 600; }
+.member button, .mini { width: auto; margin: 0; padding: 7px 10px; font-size: 13px; border-radius: 9px; }
+.minirow { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.minirow button { flex: 1; }
+.segs { display: flex; gap: 6px; margin-top: 12px; }
+.segs button { flex: 1; margin: 0; padding: 9px 4px; font-size: 13px; }
+.segs button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.reviewitem .place { font-size: 13px; color: var(--muted); font-weight: 600; }
+.approve { background: var(--ok-bg) !important; color: var(--ok) !important; border-color: var(--ok) !important; }
+.reject { background: var(--bad-bg) !important; color: var(--bad) !important; border-color: var(--bad) !important; }
+.tag { font-size: 12px; font-weight: 700; }
+.tag.ok { color: var(--ok); } .tag.bad { color: var(--bad); }

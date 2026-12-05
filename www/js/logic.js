@@ -13,13 +13,19 @@ export function emptyStore() {
     version: 1,
     me: { id: uid('u_'), name: '' },
     settings: {
-      threshold: 3,          // net upvotes needed to approve a new code
+      threshold: 3,          // net upvotes needed to approve a new code (personal codes)
       radius: 60,            // default alert radius in metres
       showCodeInNotification: false,
       alertsOn: false,
     },
     places: {},
+    groups: {},            // groupId -> { id, secret, name, role, threshold }
   };
+}
+
+export function thresholdFor(store, place) {
+  if (place.group && store.groups?.[place.group]) return store.groups[place.group].threshold || 3;
+  return store.settings.threshold;
 }
 
 // ---------- distance ----------
@@ -113,16 +119,20 @@ export function lastConfirmed(code) {
 
 /**
  * Works out which code to show for a place.
- * - "approved": the newest code whose net score has reached the threshold.
+ * - Codes an admin rejected are never shown as the current code.
+ * - "approved": the newest code that an admin approved, or whose net
+ *   score has reached the threshold.
  * - otherwise "unconfirmed": the best-scoring code (oldest wins a tie).
  * - "disputed" is set when the shown code has more down than up votes.
  * - "proposed" lists newer codes that are still collecting votes.
  */
 export function resolvePlace(place, threshold) {
-  const codes = Object.values(place.codes).sort((a, b) => a.at - b.at);
-  if (!codes.length) return { current: null, status: 'none', proposed: [], others: [] };
+  const all = Object.values(place.codes).sort((a, b) => a.at - b.at);
+  const codes = all.filter((c) => c.review?.action !== 'reject');
+  const rejected = all.filter((c) => c.review?.action === 'reject');
+  if (!codes.length) return { current: null, status: 'none', disputed: false, proposed: [], others: rejected };
 
-  const approved = codes.filter((c) => score(c) >= threshold);
+  const approved = codes.filter((c) => c.review?.action === 'approve' || score(c) >= threshold);
   let current, status;
   if (approved.length) {
     current = approved[approved.length - 1];
@@ -135,8 +145,36 @@ export function resolvePlace(place, threshold) {
   const disputed = t.down > t.up;
   const idx = codes.indexOf(current);
   const proposed = codes.slice(idx + 1).filter((c) => score(c) > -threshold);
-  const others = codes.filter((c) => c !== current && !proposed.includes(c));
-  return { current, status, disputed, proposed, others };
+  const others = codes.filter((c) => c !== current && !proposed.includes(c)).concat(rejected);
+  return { current, status, disputed, adminApproved: current.review?.action === 'approve', proposed, others };
+}
+
+/**
+ * Admin review lists for a set of places.
+ * - fresh: codes nobody has reviewed yet that haven't reached the threshold
+ * - liked: unreviewed codes that reached the threshold on votes alone
+ * - disliked: codes (not already rejected) with thumbs down at least
+ *   matching their thumbs up
+ */
+export function reviewQueue(places, threshold) {
+  const fresh = [], liked = [], disliked = [];
+  for (const p of places) {
+    for (const c of Object.values(p.codes)) {
+      if (c.review?.action === 'reject') continue;
+      const t = tally(c);
+      const item = { place: p, code: c, tally: t };
+      const bad = t.down > 0 && t.down >= t.up;
+      if (bad) disliked.push(item);
+      if (c.review) continue;
+      if (t.net >= threshold) liked.push(item);
+      else if (!bad) fresh.push(item);
+    }
+  }
+  const newest = (a, b) => b.code.at - a.code.at;
+  fresh.sort(newest);
+  liked.sort((a, b) => b.tally.net - a.tally.net || newest(a, b));
+  disliked.sort((a, b) => (b.tally.down - b.tally.up) - (a.tally.down - a.tally.up) || newest(a, b));
+  return { fresh, liked, disliked };
 }
 
 export function deletePlace(store, placeId) {
@@ -153,7 +191,7 @@ export function livePlaces(store) {
 // ---------- sharing ----------
 export function makePack(store, placeIds = null) {
   const places = Object.values(store.places).filter(
-    (p) => !placeIds || placeIds.includes(p.id)
+    (p) => !p.group && (!placeIds || placeIds.includes(p.id))
   );
   return {
     app: PACK_APP,
@@ -190,6 +228,7 @@ export function parsePack(text) {
 export function mergePack(store, pack) {
   const res = { newPlaces: 0, newCodes: 0, votes: 0, updatedPlaces: 0 };
   for (const inc of pack.places) {
+    if (inc.group) continue; // group codes only travel through the group
     const cur = store.places[inc.id];
     if (!cur) {
       store.places[inc.id] = structuredClone(inc);

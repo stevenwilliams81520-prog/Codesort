@@ -105,4 +105,52 @@ test('distance calculation is sensible', () => {
   assert.ok(d > 105 && d < 117, String(d));
 });
 
+test('admin approval makes a code current straight away', () => {
+  const a = userStore('A');
+  const p = L.createPlace(a, { name: 'G', lat: 0, lng: 0, code: '1111' });
+  const c2 = L.addCode(a, p.id, '2222');
+  assert.equal(L.resolvePlace(p, 3).current.value, '1111');
+  c2.review = { action: 'approve', by: 'admin', at: Date.now() };
+  const r = L.resolvePlace(p, 3);
+  assert.equal(r.current.value, '2222');
+  assert.equal(r.adminApproved, true);
+});
+
+test('rejected codes are never shown as current', () => {
+  const a = userStore('A');
+  const p = L.createPlace(a, { name: 'G', lat: 0, lng: 0, code: '1111' });
+  const c1 = Object.values(p.codes)[0];
+  c1.votes.x = { v: 1, at: 1 }; c1.votes.y = { v: 1, at: 1 };
+  c1.review = { action: 'reject', by: 'admin', at: 2 };
+  const r = L.resolvePlace(p, 3);
+  assert.equal(r.current, null);
+  assert.equal(r.others.length, 1);
+});
+
+test('review queue sorts codes into new, thumbs up and thumbs down', () => {
+  const a = userStore('A');
+  const p = L.createPlace(a, { name: 'G', lat: 0, lng: 0, code: 'NEW1' });
+  const liked = L.addCode(a, p.id, 'LIKED');
+  liked.votes.x = { v: 1, at: 1 }; liked.votes.y = { v: 1, at: 1 };
+  const bad = L.addCode(a, p.id, 'BAD');
+  bad.votes.x = { v: -1, at: 1 }; bad.votes.y = { v: -1, at: 1 };
+  const done = L.addCode(a, p.id, 'DONE');
+  done.review = { action: 'approve', by: 'z', at: 1 };
+  const tie = L.addCode(a, p.id, 'TIE'); // 1 up (creator), 1 down
+  tie.votes.x = { v: -1, at: 1 };
+  const q = L.reviewQueue([p], 3);
+  assert.deepEqual(q.fresh.map((i) => i.code.value), ['NEW1']);
+  assert.deepEqual(q.liked.map((i) => i.code.value), ['LIKED']);
+  assert.deepEqual(q.disliked.map((i) => i.code.value), ['BAD', 'TIE']);
+});
+
+test('personal share files never include group codes', () => {
+  const a = userStore('A');
+  L.createPlace(a, { name: 'Mine', lat: 0, lng: 0, code: '1' });
+  const g = L.createPlace(a, { name: 'Work', lat: 0, lng: 0, code: '2' });
+  g.group = 'grp1';
+  const pack = L.makePack(a);
+  assert.deepEqual(pack.places.map((p) => p.name), ['Mine']);
+});
+
 console.log(`\n${passed} tests passed`);
