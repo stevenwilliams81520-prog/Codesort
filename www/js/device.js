@@ -51,7 +51,7 @@ export async function startWatch(onFix, onError) {
   if (isNative && P.BackgroundGeolocation) {
     const id = await P.BackgroundGeolocation.addWatcher(
       {
-        backgroundTitle: 'Codespot is watching for places',
+        backgroundTitle: 'Code Sort is watching for places',
         backgroundMessage: "You'll get an alert when you reach a place with a saved code.",
         requestPermissions: true,
         stale: false,

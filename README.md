@@ -1,4 +1,4 @@
-# Codespot (working name)
+# Code Sort
 
 Save door, gate and keypad codes to the place they belong to. When you arrive, the code pops up.
 Share codes with colleagues and vote on whether they still work.

@@ -1,6 +1,6 @@
 {
   "appId": "com.stevenwilliams.codespot",
-  "appName": "Codespot",
+  "appName": "Code Sort",
   "webDir": "www",
   "android": { "useLegacyBridge": true },
   "plugins": {

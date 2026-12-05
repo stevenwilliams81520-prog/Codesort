@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Codespot uses your location to save codes to the right door and show codes for places near you.</string>
+	<string>Code Sort uses your location to save codes to the right door and show codes for places near you.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Choose "Always" so Codespot can alert you with the right code when you arrive at a saved place, even while the app is in the background. Your location never leaves your phone.</string>
+	<string>Choose "Always" so Code Sort can alert you with the right code when you arrive at a saved place, even while the app is in the background. Your location never leaves your phone.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Codespot alerts you with the right code when you arrive at a saved place. Your location never leaves your phone.</string>
+	<string>Code Sort alerts you with the right code when you arrive at a saved place. Your location never leaves your phone.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
@@ -17,7 +17,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Codespot</string>
+        <string>Code Sort</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

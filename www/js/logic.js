@@ -169,10 +169,10 @@ export function parsePack(text) {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error("That doesn't look like a Codespot share file.");
+    throw new Error("That doesn't look like a Code Sort share file.");
   }
   if (!data || data.app !== PACK_APP || !Array.isArray(data.places)) {
-    throw new Error("That doesn't look like a Codespot share file.");
+    throw new Error("That doesn't look like a Code Sort share file.");
   }
   for (const p of data.places) {
     if (!p.id || typeof p.lat !== 'number' || typeof p.lng !== 'number' || typeof p.codes !== 'object') {

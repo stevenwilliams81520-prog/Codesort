@@ -202,7 +202,7 @@ async function handleSheetClick(e) {
     case 'sharePlace': {
       const pack = L.makePack(store, [p.id]);
       try {
-        await D.shareFile(JSON.stringify(pack), `codespot-${slug(p.name)}.json`, `Codespot: ${p.name}`);
+        await D.shareFile(JSON.stringify(pack), `codespot-${slug(p.name)}.json`, `Code Sort: ${p.name}`);
       } catch (err) { if (!/cancel/i.test(err.message || '')) toast(err.message); }
       break;
     }
@@ -370,7 +370,7 @@ async function startAlerts() {
   try {
     watchHandle = await D.startWatch(onFix, (err) => {
       if (err.message === 'NOT_AUTHORIZED') {
-        if (confirm('Codespot needs location access, set to "Always", to alert you when you arrive. Open Settings?')) D.openLocationSettings();
+        if (confirm('Code Sort needs location access, set to "Always", to alert you when you arrive. Open Settings?')) D.openLocationSettings();
         stopAlerts();
       } else {
         console.warn('location error', err);
@@ -415,7 +415,7 @@ function wire() {
     if (!L.livePlaces(store).length) return toast('Nothing to share yet');
     try {
       const date = new Date().toISOString().slice(0, 10);
-      await D.shareFile(JSON.stringify(L.makePack(store)), `codespot-codes-${date}.json`, 'Codespot codes');
+      await D.shareFile(JSON.stringify(L.makePack(store)), `codespot-codes-${date}.json`, 'Code Sort codes');
     } catch (e) { if (!/cancel/i.test(e.message || '')) toast(e.message); }
   });
   $('shareCopy').addEventListener('click', async () => {
