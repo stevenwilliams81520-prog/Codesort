@@ -12,6 +12,7 @@ workflows:
       vars:
         XCODE_WORKSPACE: ios/App/App.xcworkspace
         XCODE_SCHEME: App
+        APP_STORE_APPLE_ID: 6843355944
       node: 20
       xcode: latest
       cocoapods: default
@@ -25,7 +26,8 @@ workflows:
       - name: Set build number
         script: |
           cd ios/App
-          agvtool new-version -all $BUILD_NUMBER
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          agvtool new-version -all $((LATEST + 1))
       - name: Build IPA
         script: |
           xcode-project build-ipa \
